@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { HERO_SCENES } from '../data/beninData';
 
@@ -14,17 +14,37 @@ export function HeroSection({
   onSearchSubmit,
 }: HeroSectionProps) {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
+  // Play the active video from start and pause inactive ones
+  useEffect(() => {
+    videoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (idx === activeSceneIndex) {
+        video.currentTime = 0;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // Autoplay blocked or still buffering; poster remains visible
+          });
+        }
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeSceneIndex]);
+
+  // Safety fallback timer in case a video fails to fire `ended`
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActiveSceneIndex((prev) => (prev + 1) % HERO_SCENES.length);
-    }, 7500);
+    }, 8000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [activeSceneIndex]);
 
   return (
     <section className="relative overflow-hidden bg-[#3B2212] text-[#FFFCF6]">
-      {/* Animated cultural scenes cycling seamlessly in the background */}
+      {/* Seamless cycling cultural background videos (no playback controls widget) */}
       {HERO_SCENES.map((scene, idx) => {
         const isActive = idx === activeSceneIndex;
         return (
@@ -35,17 +55,37 @@ export function HeroSection({
               isActive ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <img
-              src={scene.imageUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-              className={`h-full w-full object-cover object-center will-change-transform km-anim-${scene.motionClass}`}
-            />
+            {scene.videoUrl ? (
+              <video
+                ref={(el) => {
+                  videoRefs.current[idx] = el;
+                }}
+                src={scene.videoUrl}
+                poster={scene.imageUrl}
+                autoPlay={idx === 0}
+                muted
+                playsInline
+                preload={idx <= 1 ? 'auto' : 'metadata'}
+                onEnded={() => {
+                  if (idx === activeSceneIndex) {
+                    setActiveSceneIndex((prev) => (prev + 1) % HERO_SCENES.length);
+                  }
+                }}
+                className="h-full w-full object-cover object-center"
+              />
+            ) : (
+              <img
+                src={scene.imageUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                className={`h-full w-full object-cover object-center will-change-transform km-anim-${scene.motionClass}`}
+              />
+            )}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(59, 34, 18, 0.38) 0%, rgba(59, 34, 18, 0.56) 52%, rgba(59, 34, 18, 0.84) 100%)',
+                  'linear-gradient(180deg, rgba(59, 34, 18, 0.34) 0%, rgba(59, 34, 18, 0.52) 52%, rgba(59, 34, 18, 0.84) 100%)',
               }}
             />
           </div>
