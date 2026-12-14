@@ -1,32 +1,46 @@
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
   Heart,
+  LogOut,
   Megaphone,
   Ticket,
   User,
 } from 'lucide-react';
 import { getPoleById } from '../data/beninData';
-import { AppView, PromoterProfile } from '../types';
+import { AppView, PromoterProfile, UserAccount } from '../types';
 
 interface ProfileViewProps {
+  userAccount: UserAccount | null;
   promoterProfile: PromoterProfile | null;
   ticketsCount: number;
   favoritesCount: number;
+  ktribuPoints: number;
   onNavigate: (view: AppView) => void;
   onBackHome: () => void;
+  onLogout: () => void;
 }
 
 export function ProfileView({
+  userAccount,
   promoterProfile,
   ticketsCount,
   favoritesCount,
+  ktribuPoints,
   onNavigate,
   onBackHome,
+  onLogout,
 }: ProfileViewProps) {
   const pole = promoterProfile
     ? getPoleById(promoterProfile.primaryPoleId)
     : null;
+
+  const displayName = userAccount
+    ? `${userAccount.firstName} ${userAccount.lastName}`.trim()
+    : promoterProfile
+    ? `${promoterProfile.firstName} ${promoterProfile.lastName}`.trim()
+    : 'Mon espace KulturMap';
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -40,24 +54,69 @@ export function ProfileView({
       </button>
 
       <div className="rounded-3xl bg-[#3B2212] p-6 text-[#FFFCF6] sm:p-8">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E9A820] text-[#3B2212]">
-            <User className="h-7 w-7" />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E9A820] text-[#3B2212]">
+              <User className="h-7 w-7" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-2xl font-semibold sm:text-3xl">
+                {displayName}
+              </h1>
+              <p className="mt-1 truncate text-xs text-[#EFE5D3] sm:text-sm">
+                {userAccount
+                  ? `${userAccount.email} · Membre KulturMap`
+                  : promoterProfile
+                  ? `${promoterProfile.organization || 'Promoteur Culturel'} · ${pole?.name}`
+                  : 'Retrouve tes billets, tes favoris et ton espace organisateur.'}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="truncate font-display text-2xl font-semibold sm:text-3xl">
-              {promoterProfile
-                ? `${promoterProfile.firstName} ${promoterProfile.lastName}`
-                : 'Mon espace Kulturmap'}
-            </h1>
-            <p className="mt-1 truncate text-xs text-[#EFE5D3] sm:text-sm">
-              {promoterProfile
-                ? `${promoterProfile.organization || 'Promoteur Culturel'} · ${pole?.name}`
-                : 'Retrouve tes billets, tes favoris et ton espace organisateur.'}
-            </p>
-          </div>
+
+          {userAccount && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex min-h-[40px] items-center justify-center gap-2 self-start rounded-full bg-[#FFFCF6]/12 px-4 text-xs font-bold text-[#FFFCF6] transition-colors hover:bg-[#FFFCF6]/20 sm:self-center"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Se déconnecter</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Accès Ktribu réservé aux membres inscrits */}
+      {userAccount && (
+        <button
+          type="button"
+          onClick={() => onNavigate('ktribu')}
+          className="group mt-6 flex w-full flex-col justify-between gap-4 rounded-3xl bg-[#EFE5D3] p-6 text-left ring-1 ring-[#6B3F22]/15 transition-colors hover:bg-[#E9A820] sm:flex-row sm:items-center"
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#3B2212] text-[#E9A820]">
+              <Award className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#6B3F22] group-hover:text-[#3B2212]">
+                Réservé aux membres inscrits
+              </p>
+              <h2 className="font-display text-xl font-bold text-[#3B2212]">
+                Mon espace Ktribu
+              </h2>
+              <p className="text-xs text-[#6B3F22] group-hover:text-[#3B2212]">
+                Consulte ta carte membre, tes points cumulés et tes récompenses.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 self-end sm:self-center">
+            <span className="rounded-full bg-[#3B2212] px-4 py-1.5 text-sm font-bold tabular-nums text-[#E9A820]">
+              {ktribuPoints} pt{ktribuPoints > 1 ? 's' : ''}
+            </span>
+            <ArrowRight className="h-5 w-5 text-[#3B2212] transition-transform group-hover:translate-x-1" />
+          </div>
+        </button>
+      )}
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <button
@@ -112,7 +171,7 @@ export function ProfileView({
               Espace promoteur
             </p>
             <p className="text-xs text-[#6B3F22] group-hover:text-[#3B2212]">
-              Publier & booster un événement
+              Présenter un événement
             </p>
           </div>
         </button>

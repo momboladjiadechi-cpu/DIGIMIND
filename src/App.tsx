@@ -39,11 +39,12 @@ import { FavoritesView } from './components/FavoritesView';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { InfoSections } from './components/InfoSections';
+import { KtribuView } from './components/KtribuView';
 import { ProfileView } from './components/ProfileView';
 import { PromoterFlow } from './components/PromoterFlow';
 import { TicketsView } from './components/TicketsView';
 
-const STORAGE_EVENTS = 'kulturmap_events_v2';
+const STORAGE_EVENTS = 'kulturmap_events_v3';
 const STORAGE_BOOKINGS = 'kulturmap_bookings_v1';
 const STORAGE_PROMOTER = 'kulturmap_promoter_v1';
 const STORAGE_FAVORITES = 'kulturmap_favorites_v1';
@@ -154,6 +155,14 @@ function readStorage<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function normalizeSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 export default function App() {
@@ -277,12 +286,35 @@ export default function App() {
     [events],
   );
 
+  const ktribuPoints = useMemo(
+    () =>
+      bookings.reduce(
+        (sum, b) => sum + (b.type === 'paid' && b.totalAmount > 0 ? Math.floor(b.totalAmount / 1000) : 0),
+        0,
+      ),
+    [bookings],
+  );
+
+  const handleLogout = () => {
+    setUserAccount(null);
+    try {
+      localStorage.removeItem(STORAGE_ACCOUNT);
+    } catch {
+      // ignore
+    }
+    setActiveView('home');
+    setWelcomeBanner(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const filteredEvents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeSearch(searchQuery);
     const tasteRule = TASTE_TILES.find((t) => t.id === activeTaste);
+    const todayIso = new Date().toISOString().slice(0, 10);
 
     return [...events]
       .filter((evt) => {
+        if (evt.dateIso && evt.dateIso < todayIso) return false;
         if (selectedPole !== 'all' && evt.poleId !== selectedPole) return false;
         if (accessFilter === 'free' && !evt.isFree) return false;
         if (accessFilter === 'paid' && evt.isFree) return false;
@@ -290,17 +322,19 @@ export default function App() {
 
         if (q) {
           const pole = CULTURAL_POLES.find((p) => p.id === evt.poleId);
-          const haystack = [
-            evt.title,
-            evt.subtitle,
-            evt.venue,
-            evt.address,
-            evt.category,
-            pole?.name || '',
-            SHORT_POLE_NAMES[evt.poleId],
-          ]
-            .join(' ')
-            .toLowerCase();
+          const haystack = normalizeSearch(
+            [
+              evt.title,
+              evt.subtitle,
+              evt.summary,
+              evt.venue,
+              evt.address,
+              evt.category,
+              pole?.name || '',
+              pole?.featuredCities.join(' ') || '',
+              SHORT_POLE_NAMES[evt.poleId],
+            ].join(' '),
+          );
           if (!haystack.includes(q)) return false;
         }
         return true;
@@ -309,7 +343,8 @@ export default function App() {
         (a, b) =>
           getBoosterById(b.boosterId).rankScore -
           getBoosterById(a.boosterId).rankScore,
-      );
+      )
+      .slice(0, 7);
   }, [events, searchQuery, selectedPole, activeTaste, accessFilter]);
 
   const hasActiveFilters =
@@ -458,11 +493,25 @@ export default function App() {
           aria-live="polite"
           className="fixed left-1/2 top-20 z-[70] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-[#3B2212] px-4 py-3.5 text-sm font-semibold text-[#FFFCF6] shadow-2xl shadow-[#3B2212]/35 ring-1 ring-[#E9A820]/50"
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E9A820] text-[#3B2212]">
               <Sparkles className="h-4 w-4" />
             </span>
-            <span>{welcomeBanner}</span>
+            <div className="min-w-0">
+              <p className="truncate">{welcomeBanner}</p>
+              {userAccount && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWelcomeBanner(null);
+                    handleNavigate('ktribu');
+                  }}
+                  className="text-xs font-bold text-[#E9A820] underline underline-offset-2 hover:text-[#FFFCF6]"
+                >
+                  Ouvrir mon espace Ktribu
+                </button>
+              )}
+            </div>
           </div>
           <button
             type="button"
@@ -799,6 +848,7 @@ export default function App() {
 
             {/* 7. Espace promoteurs, Notre audience, FAQ & Dark Footer */}
             <InfoSections
+              isAuthenticated={Boolean(userAccount)}
               totalEvents={events.length}
               totalReviews={totalReviews}
               totalMembers={userAccount ? 10 : 9}
@@ -844,11 +894,28 @@ export default function App() {
 
         {activeView === 'profile' && (
           <ProfileView
+            userAccount={userAccount}
             promoterProfile={promoterProfile}
             ticketsCount={userAccount ? bookings.length : 0}
             favoritesCount={userAccount ? favoriteIds.length : 0}
+            ktribuPoints={userAccount ? ktribuPoints : 0}
             onNavigate={(v) => handleNavigate(v)}
             onBackHome={() => handleNavigate('home')}
+            onLogout={handleLogout}
+          />
+        )}
+
+        {activeView === 'ktribu' && (
+          <KtribuView
+            isAuthenticated={Boolean(userAccount)}
+            userAccount={userAccount}
+            bookings={userAccount ? bookings : []}
+            onBackHome={() => handleNavigate('home')}
+            onOpenAuth={(mode) => setAuthModalMode(mode)}
+            onOpenEventById={(evtId) => {
+              setFocusBooking(false);
+              setSelectedEventId(evtId);
+            }}
           />
         )}
 

@@ -165,4 +165,4 @@ export interface UserAccount {
   createdAt: string;
 }
 
-export type AppView = 'home' | 'tickets' | 'promoter' | 'favorites' | 'profile';
+export type AppView = 'home' | 'tickets' | 'promoter' | 'favorites' | 'profile' | 'ktribu';

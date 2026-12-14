@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import {
+  Award,
   Compass,
   Heart,
   HelpCircle,
   Home,
+  Lock,
   LogIn,
   MapPin,
   Menu,
@@ -66,6 +68,22 @@ export function Header({
               className="whitespace-nowrap shrink-0 border-b-2 border-transparent py-1 transition-colors hover:border-[#E9A820] hover:text-[#3B2212]"
             >
               Tous les événements
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('ktribu')}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border-b-2 py-1 transition-colors ${
+                activeView === 'ktribu'
+                  ? 'border-[#E9A820] text-[#3B2212]'
+                  : 'border-transparent hover:border-[#E9A820] hover:text-[#3B2212]'
+              }`}
+            >
+              {userAccount ? (
+                <Award className="h-3.5 w-3.5 text-[#E9A820]" />
+              ) : (
+                <Lock className="h-3.5 w-3.5 text-[#6B3F22]" />
+              )}
+              <span>Ktribu</span>
             </button>
             <button
               type="button"
@@ -215,19 +233,34 @@ export function Header({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleMenuAction('favorites')}
+                  onClick={() => handleMenuAction('ktribu')}
                   className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 hover:bg-[#EFE5D3]"
                 >
                   <span className="flex items-center gap-3">
-                    <Heart className="h-4 w-4 text-[#6B3F22]" />
-                    Mes favoris
+                    <Award className="h-4 w-4 text-[#E9A820]" />
+                    Espace Ktribu
                   </span>
-                  {favoritesCount > 0 && (
-                    <span className="rounded-md bg-[#EFE5D3] px-2 py-0.5 text-xs font-bold tabular-nums">
-                      {favoritesCount}
-                    </span>
+                  {!userAccount && (
+                    <Lock className="h-3.5 w-3.5 text-[#6B3F22]" />
                   )}
                 </button>
+                {userAccount && (
+                  <button
+                    type="button"
+                    onClick={() => handleMenuAction('favorites')}
+                    className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 hover:bg-[#EFE5D3]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <Heart className="h-4 w-4 text-[#6B3F22]" />
+                      Mes favoris
+                    </span>
+                    {favoritesCount > 0 && (
+                      <span className="rounded-md bg-[#EFE5D3] px-2 py-0.5 text-xs font-bold tabular-nums">
+                        {favoritesCount}
+                      </span>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => handleMenuAction('promoter')}

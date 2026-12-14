@@ -14,48 +14,102 @@ export function HeroSection({
   onSearchSubmit,
 }: HeroSectionProps) {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const nextIndex = (activeSceneIndex + 1) % HERO_SCENES.length;
 
-  // Play the active video from start and pause inactive ones
   useEffect(() => {
-    videoRefs.current.forEach((video, idx) => {
-      if (!video) return;
-      if (idx === activeSceneIndex) {
-        video.currentTime = 0;
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            // Autoplay blocked or still buffering; poster remains visible
-          });
-        }
-      } else {
-        video.pause();
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const requestSceneTransition = (targetIndex: number) => {
+    if (targetIndex === activeSceneIndex) return;
+    if (prefersReducedMotion) {
+      setActiveSceneIndex(targetIndex);
+      return;
+    }
+    const nextVideo = videoRefs.current[targetIndex];
+    if (!nextVideo) {
+      setActiveSceneIndex(targetIndex);
+      return;
+    }
+    setPendingIndex(targetIndex);
+    nextVideo.currentTime = 0;
+    const playPromise = nextVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // If playback fails, switch gracefully so the fallback poster shows
+        setActiveSceneIndex(targetIndex);
+        setPendingIndex(null);
+      });
+    }
+  };
+
+  // Start the first video on mount when motion is allowed
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      videoRefs.current.forEach((v) => v?.pause());
+      return;
+    }
+    const currentVideo = videoRefs.current[activeSceneIndex];
+    if (currentVideo && currentVideo.paused) {
+      const p = currentVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Poster remains visible cleanly
+        });
       }
-    });
-  }, [activeSceneIndex]);
+    }
+  }, [activeSceneIndex, prefersReducedMotion]);
 
-  // Safety fallback timer in case a video fails to fire `ended`
+  // Safety timeout fallback if a video cannot emit `ended`
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveSceneIndex((prev) => (prev + 1) % HERO_SCENES.length);
-    }, 8000);
-    return () => window.clearInterval(timer);
-  }, [activeSceneIndex]);
+    if (prefersReducedMotion) return;
+    const timer = window.setTimeout(() => {
+      requestSceneTransition(nextIndex);
+    }, 8500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSceneIndex, prefersReducedMotion]);
+
+  const handleVideoPlaying = (idx: number) => {
+    if (pendingIndex === idx) {
+      const previous = videoRefs.current[activeSceneIndex];
+      setActiveSceneIndex(idx);
+      setPendingIndex(null);
+      if (previous && activeSceneIndex !== idx) {
+        window.setTimeout(() => previous.pause(), 750);
+      }
+    }
+  };
+
+  const handleVideoError = (idx: number) => {
+    if (idx === activeSceneIndex || idx === pendingIndex) {
+      setPendingIndex(null);
+      setActiveSceneIndex((prev) => (prev === idx ? (idx + 1) % HERO_SCENES.length : prev));
+    }
+  };
 
   return (
     <section className="relative overflow-hidden bg-[#3B2212] text-[#FFFCF6]">
-      {/* Seamless cycling cultural background videos (no playback controls widget) */}
+      {/* Seamless cycling cultural videos with preloading, playing-gate transition & reduced-motion support */}
       {HERO_SCENES.map((scene, idx) => {
         const isActive = idx === activeSceneIndex;
+        const shouldPreload = !prefersReducedMotion && (idx === activeSceneIndex || idx === nextIndex || idx === pendingIndex);
         return (
           <div
             key={scene.id}
             aria-hidden="true"
             className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ease-out ${
-              isActive ? 'opacity-100' : 'opacity-0'
+              isActive ? 'z-[1] opacity-100' : 'z-0 opacity-0'
             }`}
           >
-            {scene.videoUrl ? (
+            {scene.videoUrl && !prefersReducedMotion ? (
               <video
                 ref={(el) => {
                   videoRefs.current[idx] = el;
@@ -65,10 +119,12 @@ export function HeroSection({
                 autoPlay={idx === 0}
                 muted
                 playsInline
-                preload={idx <= 1 ? 'auto' : 'metadata'}
+                preload={shouldPreload ? 'auto' : 'none'}
+                onPlaying={() => handleVideoPlaying(idx)}
+                onError={() => handleVideoError(idx)}
                 onEnded={() => {
                   if (idx === activeSceneIndex) {
-                    setActiveSceneIndex((prev) => (prev + 1) % HERO_SCENES.length);
+                    requestSceneTransition(nextIndex);
                   }
                 }}
                 className="h-full w-full object-cover object-center"
@@ -78,7 +134,7 @@ export function HeroSection({
                 src={scene.imageUrl}
                 alt=""
                 referrerPolicy="no-referrer"
-                className={`h-full w-full object-cover object-center will-change-transform km-anim-${scene.motionClass}`}
+                className="h-full w-full object-cover object-center"
               />
             )}
             <div
@@ -103,7 +159,7 @@ export function HeroSection({
             du <span className="italic font-semibold text-[#E9A820]">Bénin</span>
           </h1>
 
-          <p className="mt-3 max-w-xl text-[clamp(0.875rem,1.8vw,1.1rem)] font-medium leading-relaxed text-[#EFE5D3]">
+          <p className="mt-3 max-w-xl text-[clamp(0.875rem,1.8vw,1.1rem)] font-normal leading-relaxed text-[#EFE5D3]">
             Où que tu sois, ne rate plus aucun événement culturel au Bénin
           </p>
         </div>

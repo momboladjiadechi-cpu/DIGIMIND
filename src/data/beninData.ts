@@ -297,7 +297,7 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
     isFree: true,
     priceLabel: 'Gratuit',
     boosterId: 'flagship',
-    imageUrl: POLE_IMAGES.ouidah,
+    imageUrl: '/src/assets/images/evt_vodun_days_photo_1797261123088.jpg',
     isFeatured: true,
     summary:
       'Pendant trois journées lumineuses entre la ville historique et l’océan, Vodun Days rassemble couvents, troupes de percussions, artistes visuels et visiteurs autour des patrimoines spirituels et esthétiques du Bénin.',
@@ -374,9 +374,7 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
     isFree: true,
     priceLabel: 'Gratuit',
     boosterId: 'grand-public',
-    posterVariant: 'market',
-    posterEyebrow: 'Édition Fêtes · 65 créateurs',
-    posterAccent: '#E9A820',
+    imageUrl: '/src/assets/images/evt_marche_createurs_photo_1797261122233.jpg',
     isFeatured: true,
     summary:
       'Le rendez-vous incontournable des jeunes maisons béninoises : pagnes tissés à la main, bijoux en laiton recyclé, vannerie contemporaine, cosmétiques naturels et pauses gourmandes sous les manguiers.',
@@ -429,9 +427,7 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
     price: 5000,
     priceLabel: '5 000 FCFA',
     boosterId: 'grand-public',
-    posterVariant: 'groove',
-    posterEyebrow: 'Live Band & DJ Set',
-    posterAccent: '#E9A820',
+    imageUrl: '/src/assets/images/evt_chill_groove_photo_1797261124247.jpg',
     isFeatured: true,
     summary:
       'Une parenthèse chaleureuse face à la brise marine : trio guitare-balafon-voix, grooves afro-soul, sélection vinyles rétro béninois et bar à infusions de baobab et citronnelle.',
@@ -481,7 +477,7 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
     price: 4000,
     priceLabel: '4 000 FCFA',
     boosterId: 'impact',
-    imageUrl: POLE_IMAGES.abomey,
+    imageUrl: '/src/assets/images/evt_nuit_abomey_photo_1797261123109.jpg',
     summary:
       'Redécouvrez l’histoire des rois et des Amazones du Danxomè à la lueur des lanternes. Les conservateurs et griots d’Abomey guident le public devant les bas-reliefs restaurés et les récits tissés des tapisseries appliquées.',
     audience: 'Tout public dès 8 ans, passionnés d’histoire',
@@ -529,7 +525,7 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
     isFree: true,
     priceLabel: 'Gratuit',
     boosterId: 'impact',
-    imageUrl: POLE_IMAGES.portonovo,
+    imageUrl: '/src/assets/images/evt_portonovo_expo_photo_1797261123791.jpg',
     summary:
       'Célébrez les liens historiques entre le Bénin et Bahia à travers les façades baroques colorées de Porto-Novo. Expositions à ciel ouvert, concerts de sambas anciennes et table ronde sur la réhabilitation du patrimoine.',
     audience: 'Tout public, photographes, architectes',
@@ -577,7 +573,7 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
     price: 2500,
     priceLabel: '2 500 FCFA',
     boosterId: 'dynamique',
-    imageUrl: POLE_IMAGES.parakou,
+    imageUrl: '/src/assets/images/evt_cavalcade_parakou_photo_1797261124338.jpg',
     summary:
       'Hommage vibrant au héros Bio Guéra et aux traditions équestres du Nord-Est béninois : défilé des cavaliers en parure brodée, fanfares royales de Nikki et foire aux produits du karité et miel de l’Alibori.',
     audience: 'Familles, tout public',
@@ -661,24 +657,28 @@ export const INITIAL_EVENTS: CulturalEvent[] = [
 
 export const FAQ_ITEMS = [
   {
-    q: 'Comment réserver un billet ou s’inscrire gratuitement sur Kulturmap ?',
-    a: 'Ouvre la fiche de l’événement qui t’intéresse. S’il est payant, choisis ton nombre de places et règle par MTN Mobile Money, MOOV Money ou CELTIIS Cash. S’il est gratuit, clique simplement sur « S’inscrire gratuitement » pour obtenir ton pass immédiat avec code QR.',
+    q: 'Comment réserver un billet ou s’inscrire gratuitement sur KulturMap ?',
+    a: 'Connecte-toi ou crée ton compte gratuitement, puis ouvre la fiche de l’événement qui t’intéresse. S’il est payant, le parcours prévoit MTN Mobile Money, MOOV Money ou CELTIIS Cash (aucun débit réel n’a lieu tant que FedaPay Live n’est pas activé). S’il est gratuit, réserve ta place pour obtenir ton pass avec code QR.',
   },
   {
     q: 'Où retrouver mes billets et inscriptions confirmés ?',
-    a: 'Tous tes billets payants et tes inscriptions gratuites sont accessibles instantanément dans l’onglet « Mes billets » du menu principal (et dans la barre inférieure sur mobile).',
+    a: 'Une fois connecté, tous tes billets et réservations sont accessibles dans l’onglet « Mes billets » du menu principal et dans la barre inférieure sur mobile.',
   },
   {
     q: 'Que représentent les 6 pôles culturels du Bénin ?',
     a: 'KulturMap structure l’offre culturelle autour de 6 grands territoires : Grand Nokoué, Nord Est, Nord Ouest, Sud Est, Sud Ouest et Centre. Chaque pôle met à l’honneur un monument emblématique et son agenda local.',
   },
   {
-    q: 'Comment fonctionnent les boosters pour les promoteurs ?',
-    a: 'Lors de la publication de ton événement, tu choisis librement le booster adapté à ton budget — de Découverte (0 FCFA) à Festival / Flagship (40 000 FCFA / 250 000 vues estimées). Le coût et la portée estimée se calculent automatiquement avant validation.',
+    q: 'Comment fonctionnent les commissions et la publicité pour les promoteurs ?',
+    a: 'KulturMap applique une commission de 5 % sur chaque ticket vendu et de 8 % sur chaque ticket réservé. La publicité est distincte de ces commissions : son tarif dépend de la durée de mise en avant souhaitée et est confirmé avec notre équipe (WhatsApp 60168362).',
+  },
+  {
+    q: 'Comment fonctionne le programme de fidélité Ktribu ?',
+    a: 'Le principe prévu est de 1 point par tranche complète de 1 000 FCFA, avec 100 points équivalents à 1 000 FCFA de réduction. Les avantages hors billetterie seront ouverts dès la confirmation des partenaires.',
   },
   {
     q: 'Puis-je publier un événement gratuit en tant que promoteur ?',
-    a: 'Oui, parfaitement. Les événements gratuits comme payants peuvent être publiés sur Kulturmap et disposent automatiquement d’un module d’inscription ou de billetterie.',
+    a: 'Oui, parfaitement. Les événements gratuits comme payants peuvent être présentés sur KulturMap et bénéficient d’une fiche dédiée après validation de l’équipe.',
   },
 ];
 

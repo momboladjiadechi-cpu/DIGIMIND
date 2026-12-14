@@ -5,6 +5,7 @@ import {
   Calendar,
   Check,
   Clock,
+  Coffee,
   Copy,
   ExternalLink,
   Heart,
@@ -473,33 +474,45 @@ export function EventDetailModal({
               </div>
             </section>
 
-            {/* Où dormir & manger */}
+            {/* Où manger, boire & dormir */}
             <section className="border-t border-[#6B3F22]/15 pt-7">
               <h3 className="text-xl font-extrabold text-[#3B2212]">
-                Où dormir et manger à proximité
+                Autour du lieu
               </h3>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {event.nearbyPlaces.map((place, idx) => (
-                  <div
-                    key={`${place.name}-${idx}`}
-                    className="flex items-start gap-3 rounded-2xl bg-[#FFFCF6] p-4 ring-1 ring-[#6B3F22]/10"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFE5D3] text-[#3B2212]">
-                      {place.type === 'Dormir' ? (
-                        <BedDouble className="h-4 w-4" />
-                      ) : (
-                        <Utensils className="h-4 w-4" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[#6B3F22]">
-                        {place.type} · {place.distance}
-                      </p>
-                      <p className="truncate text-sm font-bold text-[#3B2212]">{place.name}</p>
-                      <p className="text-xs tabular-nums text-[#6B3F22]">{place.priceHint}</p>
-                    </div>
-                  </div>
-                ))}
+              <p className="mt-1 text-xs text-[#6B3F22]">
+                Ces raccourcis ouvrent une recherche externe sur Google Maps près de {event.venue}.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`restaurant près de ${event.venue} ${event.address}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#FFFCF6] px-4 text-xs font-bold text-[#3B2212] ring-1 ring-[#6B3F22]/18 transition-colors hover:bg-[#EFE5D3]"
+                >
+                  <Utensils className="h-3.5 w-3.5 text-[#E9A820]" />
+                  <span>Où manger</span>
+                  <ExternalLink className="h-3 w-3 text-[#6B3F22]" />
+                </a>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`bar café près de ${event.venue} ${event.address}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#FFFCF6] px-4 text-xs font-bold text-[#3B2212] ring-1 ring-[#6B3F22]/18 transition-colors hover:bg-[#EFE5D3]"
+                >
+                  <Coffee className="h-3.5 w-3.5 text-[#E9A820]" />
+                  <span>Où boire</span>
+                  <ExternalLink className="h-3 w-3 text-[#6B3F22]" />
+                </a>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`hôtel hébergement près de ${event.venue} ${event.address}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#FFFCF6] px-4 text-xs font-bold text-[#3B2212] ring-1 ring-[#6B3F22]/18 transition-colors hover:bg-[#EFE5D3]"
+                >
+                  <BedDouble className="h-3.5 w-3.5 text-[#E9A820]" />
+                  <span>Où dormir</span>
+                  <ExternalLink className="h-3 w-3 text-[#6B3F22]" />
+                </a>
               </div>
             </section>
 
@@ -732,6 +745,9 @@ export function EventDetailModal({
                       ? "S'inscrire gratuitement"
                       : `Acheter mon ticket · ${formatFcfa(totalAmount)}`}
                   </button>
+                  <p className="text-center text-[11px] leading-relaxed text-[#6B3F22]">
+                    Mode démonstration : aucun paiement réel n&apos;est débité tant que FedaPay Live n&apos;est pas activé.
+                  </p>
                 </form>
               )}
             </div>

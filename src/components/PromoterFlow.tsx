@@ -259,20 +259,18 @@ export function PromoterFlow({
       </button>
 
       {/* Header */}
-      <div className="mb-8 flex flex-col gap-4 border-b border-[#6B3F22]/15 pb-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-xs font-semibold text-[#E9A820]">Espace promoteur</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-[#3B2212] sm:text-4xl">
-            Mets en lumière tes événements
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#6B3F22]">
-            Inscris ton profil organisateur puis publie ton événement avec le booster adapté à ton budget et à ton objectif de portée.
-          </p>
-        </div>
+      <div className="mb-8 border-b border-[#6B3F22]/15 pb-6 text-center">
+        <p className="text-xs font-semibold text-[#E9A820]">Espace promoteur</p>
+        <h1 className="mt-1 font-display text-3xl font-bold text-[#3B2212] sm:text-4xl">
+          Présente ton événement
+        </h1>
+        <p className="mx-auto mt-2 max-w-2xl text-sm text-[#6B3F22]">
+          Inscris ton profil organisateur puis présente ton événement pour le faire rayonner dans les six pôles du Bénin.
+        </p>
 
         {/* Step Indicator */}
         {step !== 'done' && (
-          <div className="flex items-center gap-2 rounded-xl bg-[#EFE5D3] p-1.5 text-xs font-semibold">
+          <div className="mx-auto mt-5 inline-flex items-center gap-2 rounded-xl bg-[#EFE5D3] p-1.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setStep('A')}
@@ -297,28 +295,103 @@ export function PromoterFlow({
                   : 'cursor-not-allowed text-[#6B3F22]/45'
               }`}
             >
-              2. Événement & Booster
+              2. Événement & mise en avant
             </button>
           </div>
         )}
       </div>
 
-      {/* ÉTAPE A — Inscription promoteur */}
+      {/* Inscription promoteur en 2 colonnes sur ordinateur */}
       {step === 'A' && (
-        <div className="mx-auto max-w-2xl rounded-3xl bg-[#FFFCF6] p-6 shadow-sm shadow-[#3B2212]/6 ring-1 ring-[#6B3F22]/12 sm:p-8">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#3B2212] text-[#E9A820]">
-              <Megaphone className="h-5 w-5" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Colonne gauche : étapes et conditions commerciales lisibles */}
+          <aside className="space-y-4 lg:col-span-5">
+            <div className="rounded-3xl bg-[#EFE5D3] p-6 ring-1 ring-[#6B3F22]/12 sm:p-7">
+              <p className="text-xs font-semibold text-[#6B3F22]">Comment ça se passe</p>
+              <ol className="mt-4 space-y-4">
+                <li className="flex items-start gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3B2212] text-xs font-bold text-[#E9A820]">
+                    1
+                  </span>
+                  <div>
+                    <h2 className="text-sm font-bold text-[#3B2212]">
+                      Étape 1 : Parle-nous de ton événement
+                    </h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#6B3F22]">
+                      Renseigne ton contact et ton pôle principal pour que l&apos;équipe puisse échanger avec toi.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3B2212]/12 text-xs font-bold text-[#3B2212]">
+                    2
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#3B2212]">
+                      Complète la fiche et les détails
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#6B3F22]">
+                      Ajoute le lieu, la date, les tarifs et ton visuel avant validation.
+                    </p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3B2212]/12 text-xs font-bold text-[#3B2212]">
+                    3
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#3B2212]">
+                      Validation et suivi KulturMap
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#6B3F22]">
+                      On te recontacte au 60168362 (WhatsApp) pour confirmer la mise en ligne et la billetterie.
+                    </p>
+                  </div>
+                </li>
+              </ol>
             </div>
-            <div>
-              <h2 className="font-display text-xl font-semibold text-[#3B2212]">
-                Étape A — Inscription du promoteur
-              </h2>
-              <p className="text-xs text-[#6B3F22]">
-                Tes nom et prénom permettent d&apos;identifier ton compte organisateur KulturMap.
+
+            <div className="rounded-3xl bg-[#3B2212] p-6 text-[#FFFCF6] shadow-md shadow-[#3B2212]/12 sm:p-7">
+              <p className="text-xs font-semibold text-[#E9A820]">Conditions claires</p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-[#FFFCF6]/8 p-4">
+                  <p className="font-display text-3xl font-extrabold tabular-nums text-[#E9A820]">
+                    5 %
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#FFFCF6]">
+                    sur chaque ticket vendu
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#FFFCF6]/8 p-4">
+                  <p className="font-display text-3xl font-extrabold tabular-nums text-[#E9A820]">
+                    8 %
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#FFFCF6]">
+                    sur chaque ticket réservé
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 border-t border-[#FFFCF6]/15 pt-4 text-xs leading-relaxed text-[#EFE5D3]">
+                La publicité est distincte de ces commissions. Son tarif dépend de la durée de mise en avant souhaitée et est confirmé avec l&apos;équipe selon ton besoin.
               </p>
             </div>
-          </div>
+          </aside>
+
+          {/* Colonne droite : formulaire d'inscription */}
+          <div className="rounded-3xl bg-[#FFFCF6] p-6 shadow-sm shadow-[#3B2212]/6 ring-1 ring-[#6B3F22]/12 sm:p-8 lg:col-span-7">
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#3B2212] text-[#E9A820]">
+                <Megaphone className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-xl font-bold text-[#3B2212]">
+                  Inscription du promoteur
+                </h2>
+                <p className="text-xs text-[#6B3F22]">
+                  Tes nom et prénom permettent d&apos;identifier ton compte organisateur KulturMap.
+                </p>
+              </div>
+            </div>
 
           <form onSubmit={handleStepASubmit} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -405,7 +478,7 @@ export function PromoterFlow({
               >
                 {CULTURAL_POLES.map((pole) => (
                   <option key={pole.id} value={pole.id}>
-                    {pole.name} — {pole.monumentName}
+                    {pole.name} · {pole.monumentName}
                   </option>
                 ))}
               </select>
@@ -428,6 +501,7 @@ export function PromoterFlow({
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
+          </div>
         </div>
       )}
 
@@ -949,7 +1023,10 @@ export function PromoterFlow({
             Ta demande a bien été enregistrée. Merci de faire confiance à KULTURMAP !
           </h2>
           <p className="mt-3 text-sm text-[#6B3F22]">
-            Ton événement <strong>{publishedEvent.title}</strong> est désormais visible dans le catalogue avec le <strong>{selectedBooster.name}</strong> ({selectedBooster.viewsLabel}).
+            Ton événement <strong>{publishedEvent.title}</strong> est enregistré dans cet aperçu local avec la formule <strong>{selectedBooster.name}</strong> ({selectedBooster.viewsLabel}).
+          </p>
+          <p className="mt-2 text-xs text-[#6B3F22]">
+            En mode démonstration, aucune facture ni mise en ligne serveur n&apos;est déclenchée automatiquement. Tu peux contacter l&apos;équipe KulturMap au <strong>60168362</strong> (WhatsApp) pour finaliser ta publication.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl bg-[#EFE5D3] p-5 text-left text-xs sm:grid-cols-3">

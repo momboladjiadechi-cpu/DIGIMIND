@@ -15,6 +15,7 @@ import { AppView } from '../types';
 import { KulturmapLogo } from './KulturmapLogo';
 
 interface InfoSectionsProps {
+  isAuthenticated?: boolean;
   totalEvents: number;
   totalReviews: number;
   totalMembers: number;
@@ -22,6 +23,7 @@ interface InfoSectionsProps {
 }
 
 export function InfoSections({
+  isAuthenticated = false,
   onNavigate,
 }: InfoSectionsProps) {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -29,22 +31,22 @@ export function InfoSections({
   const audienceStats = [
     {
       label: 'Visites',
-      value: (100000 + 365).toLocaleString('fr-FR'),
+      value: (1365).toLocaleString('fr-FR'),
       Icon: Eye,
     },
     {
       label: 'Membres inscrits',
-      value: (500).toLocaleString('fr-FR'),
+      value: (20).toLocaleString('fr-FR'),
       Icon: Users,
     },
     {
       label: 'Événements publiés',
-      value: (300).toLocaleString('fr-FR'),
+      value: (12).toLocaleString('fr-FR'),
       Icon: Ticket,
     },
     {
       label: 'Avis du public',
-      value: (50672).toLocaleString('fr-FR'),
+      value: (20).toLocaleString('fr-FR'),
       Icon: MessageSquare,
     },
   ];
@@ -202,21 +204,23 @@ export function InfoSections({
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('home', 'poles')}
+                  onClick={() => onNavigate('ktribu')}
                   className="text-[#EFE5D3]/90 hover:text-[#E9A820]"
                 >
-                  Les 6 pôles du Bénin
+                  Espace Ktribu
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('favorites')}
-                  className="text-[#EFE5D3]/90 hover:text-[#E9A820]"
-                >
-                  Mes favoris
-                </button>
-              </li>
+              {isAuthenticated && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('favorites')}
+                    className="text-[#EFE5D3]/90 hover:text-[#E9A820]"
+                  >
+                    Mes favoris
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
