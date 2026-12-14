@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --color-km-espresso: #3B2212;
+  --color-km-cream: #F8F3EA;
+  --color-km-gold: #E9A820;
+  --color-km-umber: #6B3F22;
+  --color-km-sand: #EFE5D3;
+  --color-km-ivory: #FFFCF6;
+
+  --font-display: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html, body {
+    scroll-behavior: smooth;
+    font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+    background-color: #F8F3EA;
+    color: #3B2212;
+  }
+
+  h1, h2, h3, h4, button, input, select, textarea, .font-display {
+    font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes km-pan-right {
+  0% {
+    transform: scale(1.06) translate3d(-1.8%, 0, 0);
+  }
+  50% {
+    transform: scale(1.11) translate3d(1.5%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-1.8%, 0, 0);
+  }
+}
+
+@keyframes km-pan-left {
+  0% {
+    transform: scale(1.08) translate3d(1.8%, -0.6%, 0);
+  }
+  50% {
+    transform: scale(1.13) translate3d(-1.5%, 0.6%, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(1.8%, -0.6%, 0);
+  }
+}
+
+@keyframes km-zoom-in {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.12) translate3d(0, -1%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes km-drift-up {
+  0% {
+    transform: scale(1.09) translate3d(0, 1.4%, 0);
+  }
+  50% {
+    transform: scale(1.14) translate3d(0.8%, -1.4%, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(0, 1.4%, 0);
+  }
+}
+
+.km-anim-pan-right {
+  animation: km-pan-right 18s ease-in-out infinite;
+}
+.km-anim-pan-left {
+  animation: km-pan-left 20s ease-in-out infinite;
+}
+.km-anim-zoom-in {
+  animation: km-zoom-in 19s ease-in-out infinite;
+}
+.km-anim-drift-up {
+  animation: km-drift-up 21s ease-in-out infinite;
+}
+.km-anim-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

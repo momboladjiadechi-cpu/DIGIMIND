@@ -1,0 +1,6 @@
+{
+  "name": "Kulturmap",
+  "description": "Découvrez, réservez et mettez en lumière tous les événements culturels et patrimoniaux à travers les 6 pôles du Bénin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
