@@ -1,20 +1,24 @@
-import { ArrowLeft, Calendar, MapPin, Ticket, Trash2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Lock, MapPin, Ticket, Trash2 } from 'lucide-react';
 import { formatFcfa } from '../data/beninData';
 import { BookingRecord } from '../types';
 import { QrCodeSvg } from './QrCodeSvg';
 
 interface TicketsViewProps {
+  isAuthenticated: boolean;
   bookings: BookingRecord[];
   onBackHome: () => void;
   onRemoveBooking: (id: string) => void;
   onOpenEventById: (eventId: string) => void;
+  onOpenAuth: (mode: 'register' | 'login') => void;
 }
 
 export function TicketsView({
+  isAuthenticated,
   bookings,
   onBackHome,
   onRemoveBooking,
   onOpenEventById,
+  onOpenAuth,
 }: TicketsViewProps) {
   return (
     <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
@@ -36,12 +40,42 @@ export function TicketsView({
             Présente simplement ton QR code KulturMap à l&apos;entrée de l&apos;événement.
           </p>
         </div>
-        <span className="text-sm font-semibold tabular-nums text-[#6B3F22]">
-          {bookings.length} pass enregistré{bookings.length > 1 ? 's' : ''}
-        </span>
+        {isAuthenticated && (
+          <span className="text-sm font-semibold tabular-nums text-[#6B3F22]">
+            {bookings.length} pass enregistré{bookings.length > 1 ? 's' : ''}
+          </span>
+        )}
       </div>
 
-      {bookings.length === 0 ? (
+      {!isAuthenticated ? (
+        <div className="mt-10 rounded-3xl bg-[#FFFCF6] p-10 text-center ring-1 ring-[#6B3F22]/10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#3B2212] text-[#E9A820]">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h2 className="mt-5 font-display text-xl font-semibold text-[#3B2212]">
+            Connecte-toi pour voir tes billets
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#6B3F22]">
+            Crée ton compte gratuitement pour accéder à tes tickets, tes inscriptions et tes QR codes.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#3B2212] px-6 text-sm font-bold text-[#FFFCF6] transition-colors hover:bg-[#6B3F22]"
+            >
+              S&apos;inscrire
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#EFE5D3] px-6 text-sm font-bold text-[#3B2212] transition-colors hover:bg-[#E9A820]"
+            >
+              Se connecter
+            </button>
+          </div>
+        </div>
+      ) : bookings.length === 0 ? (
         <div className="mt-10 rounded-3xl bg-[#FFFCF6] p-10 text-center ring-1 ring-[#6B3F22]/10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFE5D3] text-[#3B2212]">
             <Ticket className="h-7 w-7" />

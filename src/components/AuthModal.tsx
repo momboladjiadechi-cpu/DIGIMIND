@@ -3,12 +3,17 @@ import { X } from 'lucide-react';
 import { UserAccount } from '../types';
 
 interface AuthModalProps {
+  initialMode?: 'register' | 'login';
   onClose: () => void;
-  onSuccess: (account: UserAccount) => void;
+  onSuccess: (account: UserAccount, mode: 'register' | 'login') => void;
 }
 
-export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
-  const [mode, setMode] = useState<'register' | 'login'>('register');
+export function AuthModal({
+  initialMode = 'register',
+  onClose,
+  onSuccess,
+}: AuthModalProps) {
+  const [mode, setMode] = useState<'register' | 'login'>(initialMode);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -36,14 +41,17 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       }
       setError('');
       setPassword('');
-      onSuccess({
-        firstName: firstName.trim().slice(0, 60),
-        lastName: lastName.trim().slice(0, 60),
-        phone: phone.trim().slice(0, 30),
-        email: cleanEmail.slice(0, 120),
-        role: 'member',
-        createdAt: new Date().toLocaleDateString('fr-FR'),
-      });
+      onSuccess(
+        {
+          firstName: firstName.trim().slice(0, 60),
+          lastName: lastName.trim().slice(0, 60),
+          phone: phone.trim().slice(0, 30),
+          email: cleanEmail.slice(0, 120),
+          role: 'member',
+          createdAt: new Date().toLocaleDateString('fr-FR'),
+        },
+        'register',
+      );
     } else {
       if (!cleanEmail || !password.trim()) {
         setError('Saisis ton email et ton mot de passe.');
@@ -51,14 +59,17 @@ export function AuthModal({ onClose, onSuccess }: AuthModalProps) {
       }
       setError('');
       setPassword('');
-      onSuccess({
-        firstName: cleanEmail.split('@')[0].slice(0, 40),
-        lastName: '',
-        phone: '',
-        email: cleanEmail.slice(0, 120),
-        role: 'member',
-        createdAt: new Date().toLocaleDateString('fr-FR'),
-      });
+      onSuccess(
+        {
+          firstName: cleanEmail.split('@')[0].slice(0, 40),
+          lastName: '',
+          phone: '',
+          email: cleanEmail.slice(0, 120),
+          role: 'member',
+          createdAt: new Date().toLocaleDateString('fr-FR'),
+        },
+        'login',
+      );
     }
   };
 

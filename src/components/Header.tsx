@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
-  Calendar,
   Compass,
   Heart,
   HelpCircle,
   Home,
+  LogIn,
   MapPin,
   Menu,
   Megaphone,
@@ -22,7 +22,7 @@ interface HeaderProps {
   userAccount: UserAccount | null;
   onNavigate: (view: AppView, sectionId?: string) => void;
   onOpenMapShortcut: () => void;
-  onOpenAuthModal: () => void;
+  onOpenAuthModal: (mode?: 'login' | 'register') => void;
 }
 
 export function Header({
@@ -49,16 +49,16 @@ export function Header({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="flex min-h-[40px] items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A820]"
+            className="flex min-h-[40px] shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A820]"
             aria-label="KulturMap — Retour à l'accueil"
           >
             <KulturmapLogo />
           </button>
 
-          {/* Desktop single-row navigation */}
+          {/* Desktop streamlined navigation: exactly 4 items */}
           <nav
             aria-label="Navigation principale"
-            className="hidden items-center gap-7 text-sm font-semibold text-[#6B3F22] md:flex"
+            className="hidden items-center gap-6 text-sm font-semibold text-[#6B3F22] md:flex lg:gap-7"
           >
             <button
               type="button"
@@ -69,37 +69,38 @@ export function Header({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('home', 'poles')}
+              onClick={() => onNavigate('home', 'faq')}
               className="whitespace-nowrap shrink-0 border-b-2 border-transparent py-1 transition-colors hover:border-[#E9A820] hover:text-[#3B2212]"
             >
-              Les 6 pôles
+              FAQ
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('promoter')}
-              className={`whitespace-nowrap shrink-0 border-b-2 py-1 transition-colors ${
-                activeView === 'promoter'
+              onClick={() => {
+                if (userAccount) {
+                  onNavigate('profile');
+                } else {
+                  onOpenAuthModal('login');
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border-b-2 py-1 transition-colors ${
+                activeView === 'profile'
                   ? 'border-[#E9A820] text-[#3B2212]'
                   : 'border-transparent hover:border-[#E9A820] hover:text-[#3B2212]'
               }`}
             >
-              Devenir promoteur
+              {userAccount ? (
+                <>
+                  <User className="h-4 w-4 text-[#E9A820]" />
+                  <span>{userAccount.firstName}</span>
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-4 w-4" />
+                  <span>Se connecter</span>
+                </>
+              )}
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('tickets')}
-              className={`whitespace-nowrap shrink-0 border-b-2 py-1 transition-colors tabular-nums ${
-                activeView === 'tickets'
-                  ? 'border-[#E9A820] text-[#3B2212]'
-                  : 'border-transparent hover:border-[#E9A820] hover:text-[#3B2212]'
-              }`}
-            >
-              Mes billets{ticketsCount > 0 ? ` (${ticketsCount})` : ''}
-            </button>
-          </nav>
-
-          {/* Desktop CTA */}
-          <div className="hidden items-center gap-3 md:flex shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('promoter')}
@@ -107,38 +108,32 @@ export function Header({
             >
               Publier un événement
             </button>
-          </div>
+          </nav>
 
-          {/* Mobile utility icon row matching reference video */}
-          <div className="flex items-center gap-1 md:hidden">
+          {/* Mobile compact header: Se connecter button + Menu icon */}
+          <div className="flex items-center gap-2 md:hidden">
             <button
               type="button"
-              onClick={() => onNavigate('home', 'evenements')}
-              aria-label="Agenda des événements"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-[#3B2212] hover:bg-[#EFE5D3]"
+              onClick={() => {
+                if (userAccount) {
+                  onNavigate('profile');
+                } else {
+                  onOpenAuthModal('login');
+                }
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#EFE5D3] px-3.5 text-xs font-bold text-[#3B2212] transition-colors hover:bg-[#E9A820]"
             >
-              <Calendar className="h-[19px] w-[19px]" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('tickets')}
-              aria-label="Mes billets"
-              className="relative flex h-10 w-10 items-center justify-center rounded-lg text-[#3B2212] hover:bg-[#EFE5D3]"
-            >
-              <Ticket className="h-[19px] w-[19px]" />
-              {ticketsCount > 0 && (
-                <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E9A820] px-1 text-[9px] font-bold tabular-nums text-[#3B2212]">
-                  {ticketsCount}
-                </span>
+              {userAccount ? (
+                <>
+                  <User className="h-3.5 w-3.5" />
+                  <span className="max-w-[90px] truncate">{userAccount.firstName}</span>
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Se connecter</span>
+                </>
               )}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('home', 'faq')}
-              aria-label="Aide et FAQ"
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-[#3B2212] hover:bg-[#EFE5D3]"
-            >
-              <HelpCircle className="h-[19px] w-[19px]" />
             </button>
             <button
               type="button"
@@ -197,11 +192,11 @@ export function Header({
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleMenuAction('home', 'poles')}
+                  onClick={() => handleMenuAction('home', 'faq')}
                   className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 hover:bg-[#EFE5D3]"
                 >
-                  <MapPin className="h-4 w-4 text-[#6B3F22]" />
-                  Les 6 pôles du Bénin
+                  <HelpCircle className="h-4 w-4 text-[#6B3F22]" />
+                  FAQ
                 </button>
                 <button
                   type="button"
@@ -210,7 +205,7 @@ export function Header({
                 >
                   <span className="flex items-center gap-3">
                     <Ticket className="h-4 w-4 text-[#6B3F22]" />
-                    Mes billets / Inscriptions
+                    Mes billets
                   </span>
                   {ticketsCount > 0 && (
                     <span className="rounded-md bg-[#E9A820] px-2 py-0.5 text-xs font-bold tabular-nums">
@@ -239,7 +234,7 @@ export function Header({
                   className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 hover:bg-[#EFE5D3]"
                 >
                   <Megaphone className="h-4 w-4 text-[#6B3F22]" />
-                  Devenir promoteur
+                  Publier un événement
                 </button>
               </div>
             </div>
@@ -252,15 +247,15 @@ export function Header({
                   if (userAccount) {
                     onNavigate('profile');
                   } else {
-                    onOpenAuthModal();
+                    onOpenAuthModal('login');
                   }
                 }}
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#EFE5D3] px-4 text-xs font-bold text-[#3B2212]"
               >
                 <User className="h-4 w-4" />
                 {userAccount
-                  ? `${userAccount.firstName} ${userAccount.lastName}`
-                  : 'Créer un compte / Connexion'}
+                  ? `${userAccount.firstName} ${userAccount.lastName}`.trim()
+                  : 'Se connecter'}
               </button>
               <button
                 type="button"
@@ -274,7 +269,7 @@ export function Header({
         </div>
       )}
 
-      {/* Mobile bottom nav bar matching the video EXACTLY: Accueil | Carte (elevated center) | Explorer */}
+      {/* Mobile bottom nav bar: Accueil | Carte (elevated center) | Explorer */}
       <nav
         aria-label="Navigation mobile"
         className="fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-3 items-center border-t border-[#6B3F22]/12 bg-[#FFFCF6] shadow-[0_-4px_20px_rgba(59,34,18,0.06)] md:hidden"

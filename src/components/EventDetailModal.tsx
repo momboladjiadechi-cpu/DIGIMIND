@@ -42,7 +42,7 @@ interface EventDetailModalProps {
   onSelectRelated: (event: CulturalEvent) => void;
   onConfirmBooking: (booking: BookingRecord) => void;
   onAddReview: (eventId: string, review: EventReview) => void;
-  onOpenAuthPrompt?: () => void;
+  onOpenAuthPrompt?: (mode?: 'register' | 'login') => void;
 }
 
 const PAYMENT_METHODS: {
@@ -66,6 +66,7 @@ export function EventDetailModal({
   onSelectRelated,
   onConfirmBooking,
   onAddReview,
+  onOpenAuthPrompt,
 }: EventDetailModalProps) {
   const pole = getPoleById(event.poleId);
   const [activeTab, setActiveTab] = useState<'essentiel' | 'programme' | 'yaller'>('essentiel');
@@ -94,6 +95,13 @@ export function EventDetailModal({
       }, 100);
     }
   }, [event.id, focusBooking]);
+
+  useEffect(() => {
+    if (userAccount) {
+      setFullName((prev) => prev || `${userAccount.firstName} ${userAccount.lastName}`.trim());
+      setContact((prev) => prev || userAccount.phone || userAccount.email);
+    }
+  }, [userAccount]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -161,6 +169,10 @@ export function EventDetailModal({
 
   const handleBookingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!userAccount) {
+      onOpenAuthPrompt?.('register');
+      return;
+    }
     const safeName = fullName.trim().slice(0, 80);
     const safeContact = contact.trim().slice(0, 120);
     const safeQty = Math.min(Math.max(1, quantity), Math.max(1, Math.min(10, event.spotsRemaining)));
@@ -602,6 +614,40 @@ export function EventDetailModal({
                   <p className="text-xs font-medium text-[#3B2212]">
                     {confirmedBooking.quantity} place(s) · {confirmedBooking.fullName}
                   </p>
+                </div>
+              ) : !userAccount ? (
+                <div className="mt-5 space-y-4 rounded-2xl bg-[#EFE5D3] p-5 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#3B2212] text-[#E9A820]">
+                    <Ticket className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-[#3B2212]">
+                      Inscris-toi pour continuer
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#6B3F22]">
+                      {event.isFree
+                        ? 'Crée ton compte gratuitement pour réserver ta place et retrouver ton QR code.'
+                        : 'Crée ton compte gratuitement avant d’acheter ton ticket et retrouver ton pass.'}
+                    </p>
+                  </div>
+                  <div className="space-y-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuthPrompt?.('register')}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#3B2212] px-5 text-xs font-bold text-[#FFFCF6] transition-colors hover:bg-[#6B3F22]"
+                    >
+                      {event.isFree
+                        ? "S'inscrire pour réserver"
+                        : "S'inscrire pour acheter"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuthPrompt?.('login')}
+                      className="inline-flex min-h-[38px] w-full items-center justify-center rounded-full bg-[#FFFCF6] px-4 text-xs font-bold text-[#3B2212] ring-1 ring-[#6B3F22]/20 transition-colors hover:bg-[#E9A820]"
+                    >
+                      Déjà un compte ? Se connecter
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleBookingSubmit} className="mt-5 space-y-3.5">

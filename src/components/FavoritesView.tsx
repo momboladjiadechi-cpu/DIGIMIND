@@ -1,22 +1,26 @@
-import { ArrowLeft, Heart } from 'lucide-react';
+import { ArrowLeft, Heart, Lock } from 'lucide-react';
 import { CulturalEvent } from '../types';
 import { EventCard } from './EventCard';
 
 interface FavoritesViewProps {
+  isAuthenticated: boolean;
   favoriteEvents: CulturalEvent[];
   favoriteIds: string[];
   onToggleFavorite: (eventId: string) => void;
   onOpenEvent: (event: CulturalEvent) => void;
   onQuickAction: (event: CulturalEvent) => void;
+  onOpenAuth: (mode: 'register' | 'login') => void;
   onBackHome: () => void;
 }
 
 export function FavoritesView({
+  isAuthenticated,
   favoriteEvents,
   favoriteIds,
   onToggleFavorite,
   onOpenEvent,
   onQuickAction,
+  onOpenAuth,
   onBackHome,
 }: FavoritesViewProps) {
   return (
@@ -39,12 +43,42 @@ export function FavoritesView({
             Garde sous la main les festivals, concerts et sorties culturelles qui t&apos;inspirent.
           </p>
         </div>
-        <span className="text-sm font-semibold tabular-nums text-[#6B3F22]">
-          {favoriteEvents.length} événement{favoriteEvents.length > 1 ? 's' : ''}
-        </span>
+        {isAuthenticated && (
+          <span className="text-sm font-semibold tabular-nums text-[#6B3F22]">
+            {favoriteEvents.length} événement{favoriteEvents.length > 1 ? 's' : ''}
+          </span>
+        )}
       </div>
 
-      {favoriteEvents.length === 0 ? (
+      {!isAuthenticated ? (
+        <div className="mt-10 rounded-3xl bg-[#FFFCF6] p-10 text-center ring-1 ring-[#6B3F22]/10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#3B2212] text-[#E9A820]">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h2 className="mt-5 font-display text-xl font-semibold text-[#3B2212]">
+            Connecte-toi pour voir tes favoris
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#6B3F22]">
+            Crée ton compte gratuitement pour sauvegarder tes événements préférés et y accéder à tout moment.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#3B2212] px-6 text-sm font-bold text-[#FFFCF6] transition-colors hover:bg-[#6B3F22]"
+            >
+              S&apos;inscrire
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#EFE5D3] px-6 text-sm font-bold text-[#3B2212] transition-colors hover:bg-[#E9A820]"
+            >
+              Se connecter
+            </button>
+          </div>
+        </div>
+      ) : favoriteEvents.length === 0 ? (
         <div className="mt-10 rounded-3xl bg-[#FFFCF6] p-10 text-center ring-1 ring-[#6B3F22]/10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFE5D3] text-[#3B2212]">
             <Heart className="h-7 w-7" />
@@ -53,7 +87,7 @@ export function FavoritesView({
             Aucun favori enregistré
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-[#6B3F22]">
-            Touchez l&apos;icône cœur sur une carte d&apos;événement pour le retrouver ici instantanément.
+            Touche l&apos;icône cœur sur une carte d&apos;événement pour le retrouver ici instantanément.
           </p>
           <button
             type="button"

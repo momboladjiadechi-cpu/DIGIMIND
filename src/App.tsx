@@ -15,6 +15,7 @@ import {
   Theater,
   Ticket,
   Users,
+  X,
 } from 'lucide-react';
 import {
   CULTURAL_POLES,
@@ -189,7 +190,7 @@ export default function App() {
           : new Date().toLocaleDateString('fr-FR'),
     };
   });
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'register' | 'login' | null>(null);
 
   // Filters state
   const [searchQuery, setSearchQuery] = useState('');
@@ -198,12 +199,19 @@ export default function App() {
   const [accessFilter, setAccessFilter] = useState<'all' | 'free' | 'paid'>('all');
   const [geoStatus, setGeoStatus] = useState<string>('');
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [welcomeBanner, setWelcomeBanner] = useState<string | null>(null);
 
   useEffect(() => {
     const onQuotaExceeded = () => setMapsQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
+
+  useEffect(() => {
+    if (!welcomeBanner) return;
+    const timer = window.setTimeout(() => setWelcomeBanner(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [welcomeBanner]);
 
   // Event Detail modal state
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -373,6 +381,10 @@ export default function App() {
   };
 
   const handleToggleFavorite = (eventId: string) => {
+    if (!userAccount) {
+      setAuthModalMode('register');
+      return;
+    }
     setFavoriteIds((prev) =>
       prev.includes(eventId)
         ? prev.filter((id) => id !== eventId)
@@ -432,13 +444,36 @@ export default function App() {
       )}
       <Header
         activeView={activeView}
-        ticketsCount={bookings.length}
-        favoritesCount={favoriteIds.length}
+        ticketsCount={userAccount ? bookings.length : 0}
+        favoritesCount={userAccount ? favoriteIds.length : 0}
         userAccount={userAccount}
         onNavigate={handleNavigate}
         onOpenMapShortcut={() => handleNavigate('home', 'carte-benin')}
-        onOpenAuthModal={() => setAuthModalOpen(true)}
+        onOpenAuthModal={(mode = 'login') => setAuthModalMode(mode)}
       />
+
+      {welcomeBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 top-20 z-[70] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-[#3B2212] px-4 py-3.5 text-sm font-semibold text-[#FFFCF6] shadow-2xl shadow-[#3B2212]/35 ring-1 ring-[#E9A820]/50"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E9A820] text-[#3B2212]">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <span>{welcomeBanner}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setWelcomeBanner(null)}
+            aria-label="Fermer le message"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#EFE5D3] hover:bg-[#6B3F22] hover:text-[#FFFCF6]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       <main className={activeView === 'home' ? '' : 'pb-24 md:pb-10'}>
         {activeView === 'home' && (
@@ -644,7 +679,7 @@ export default function App() {
                     >
                       <EventCard
                         event={evt}
-                        isFavorite={favoriteIds.includes(evt.id)}
+                        isFavorite={Boolean(userAccount && favoriteIds.includes(evt.id))}
                         onToggleFavorite={handleToggleFavorite}
                         onOpen={(item) => {
                           setFocusBooking(false);
@@ -774,6 +809,7 @@ export default function App() {
 
         {activeView === 'tickets' && (
           <TicketsView
+            isAuthenticated={Boolean(userAccount)}
             bookings={bookings}
             onBackHome={() => handleNavigate('home')}
             onRemoveBooking={(id) =>
@@ -783,11 +819,13 @@ export default function App() {
               setFocusBooking(false);
               setSelectedEventId(evtId);
             }}
+            onOpenAuth={(mode) => setAuthModalMode(mode)}
           />
         )}
 
         {activeView === 'favorites' && (
           <FavoritesView
+            isAuthenticated={Boolean(userAccount)}
             favoriteEvents={favoriteEvents}
             favoriteIds={favoriteIds}
             onToggleFavorite={handleToggleFavorite}
@@ -799,6 +837,7 @@ export default function App() {
               setFocusBooking(true);
               setSelectedEventId(evt.id);
             }}
+            onOpenAuth={(mode) => setAuthModalMode(mode)}
             onBackHome={() => handleNavigate('home')}
           />
         )}
@@ -806,8 +845,8 @@ export default function App() {
         {activeView === 'profile' && (
           <ProfileView
             promoterProfile={promoterProfile}
-            ticketsCount={bookings.length}
-            favoritesCount={favoriteIds.length}
+            ticketsCount={userAccount ? bookings.length : 0}
+            favoritesCount={userAccount ? favoriteIds.length : 0}
             onNavigate={(v) => handleNavigate(v)}
             onBackHome={() => handleNavigate('home')}
           />
@@ -834,7 +873,7 @@ export default function App() {
           event={selectedEvent}
           allEvents={events}
           userAccount={userAccount}
-          isFavorite={favoriteIds.includes(selectedEvent.id)}
+          isFavorite={Boolean(userAccount && favoriteIds.includes(selectedEvent.id))}
           onToggleFavorite={handleToggleFavorite}
           focusBooking={focusBooking}
           onClose={() => {
@@ -847,16 +886,23 @@ export default function App() {
           }}
           onConfirmBooking={handleConfirmBooking}
           onAddReview={handleAddReview}
+          onOpenAuthPrompt={(mode = 'register') => setAuthModalMode(mode)}
         />
       )}
 
       {/* Auth Modal (Créer un compte / Connexion) */}
-      {authModalOpen && (
+      {authModalMode && (
         <AuthModal
-          onClose={() => setAuthModalOpen(false)}
-          onSuccess={(acc) => {
+          initialMode={authModalMode}
+          onClose={() => setAuthModalMode(null)}
+          onSuccess={(acc, mode) => {
             setUserAccount(acc);
-            setAuthModalOpen(false);
+            setAuthModalMode(null);
+            setWelcomeBanner(
+              mode === 'register'
+                ? `Bienvenue sur KulturMap, ${acc.firstName} !`
+                : `Bon retour sur KulturMap, ${acc.firstName} !`,
+            );
           }}
         />
       )}
